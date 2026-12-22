@@ -1,0 +1,12 @@
+# Zevuki status
+
+[The status page](https://saravanaspar.github.io/zevuki-status/) for [Zevuki online stores](https://zevuki.com) and [Zevuki Connect](https://connect.zevuki.com).
+
+A scheduled GitHub Actions workflow runs `check.js` about every 15 minutes. It opens the websites, calls the APIs without a key, and connects to the mail servers. A service counts as down only after three failed tries. Results and the page go to the `gh-pages` branch, which GitHub Pages serves, so the page stays up when Zevuki's server doesn't.
+
+The checks use no accounts, keys or customer data. To change what is checked, edit `services.js`.
+
+```bash
+npm test
+node check.js site
+```

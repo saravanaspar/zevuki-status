@@ -1,0 +1,43 @@
+name: Check
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: check
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+      - run: npm test
+      - name: Get the history
+        run: |
+          mkdir site
+          # A missing branch means a first run. Any other failure must stop here, or the history would be lost.
+          if [ -n "$(git ls-remote --heads origin gh-pages)" ]; then
+            git fetch --depth 1 origin gh-pages
+            git show FETCH_HEAD:history.json > site/history.json
+          fi
+      - run: node check.js site
+      - name: Publish
+        run: |
+          git config --global user.name 'github-actions[bot]'
+          git config --global user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          touch site/.nojekyll
+          # One commit that is replaced each time, so the repository stays small.
+          cd site && git init -qb gh-pages && git add -A && git commit -qm "Status at $(date -u +%FT%RZ)"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" gh-pages
+      - name: Keep the schedule alive
+        # GitHub stops schedules in repositories without commits for 60 days.
+        run: |
+          month=$(date -u +%Y-%m)
+          [ "$(cat .month 2>/dev/null)" = "$month" ] && exit 0
+          echo "$month" > .month
+          git add .month && git commit -qm "Checks are running in $month" && git push -q origin HEAD:main

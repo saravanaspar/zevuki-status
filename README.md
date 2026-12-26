@@ -10,3 +10,5 @@ The checks use no accounts, keys or customer data. To change what is checked, ed
 npm test
 node check.js site
 ```
+
+An independent host can run ./heartbeat.sh every five minutes with gh and jq. It requests a check after a 15-minute gap and exits nonzero after 45 minutes. Alert on a failed heartbeat. The page marks old samples unknown after 45 minutes.

@@ -9,9 +9,11 @@ import { services } from './services.js'
 const TIMEOUT = 15_000
 const KEEP_DAYS = 90
 
-async function http({ url, status }) {
+async function http({ url, status, resource }) {
   const response = await fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(TIMEOUT), headers: { 'user-agent': 'zevuki-status' } })
-  await response.body?.cancel()
+  if (resource && response.status === status) {
+    if ((await response.json()).resource !== resource) throw new Error('wrong MCP resource')
+  } else await response.body?.cancel()
   if (response.status !== status) throw new Error(`status ${response.status}`)
 }
 

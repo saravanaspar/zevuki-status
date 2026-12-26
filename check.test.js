@@ -34,3 +34,18 @@ test('a wrong status is down, the expected one is up', async () => {
   assert.deepEqual(await check({ url, status: 200 }, { tries: 2, pause: 1 }), { up: false, reason: 'status 401' })
   server.close()
 })
+
+import { stale } from './freshness.js'
+import { runInNewContext } from 'node:vm'
+test('stale browser snapshots replace green labels and headline', () => {
+  const iso = '2026-01-01T00:00:00Z'
+  assert.equal(stale(iso, Date.parse(iso)+2699999), false)
+  assert.equal(stale(iso, Date.parse(iso)+2700000), true)
+  assert.equal(stale('bad timestamp'), true)
+  const h = {}, b = {className:'up'}
+  const html = render(record(null, all(true), new Date(0)))
+  runInNewContext(html.match(/<script>([^]*?)<\/script>/)[1], {document:{querySelector:()=>h,querySelectorAll:()=>[b]},setInterval(){}})
+  assert.match(h.textContent, /unknown/)
+  assert.equal(b.textContent,'Unknown')
+  assert.equal(b.className,'')
+})

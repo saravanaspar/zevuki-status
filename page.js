@@ -1,3 +1,4 @@
+import { stale } from './freshness.js'
 import { services } from './services.js'
 
 const DAYS = 30
@@ -49,8 +50,24 @@ a{color:inherit}footer{margin-top:40px;font-size:14px;color:var(--soft)}
 <h1${down.length ? ' class="bad"' : ''}>${headline}</h1>
 <p>Last checked ${date(history.updated)}</p>
 ${groups}
-<footer><p>A program on GitHub's servers checks each service about four times an hour, so short problems can be missed. This page doesn't run on Zevuki's own server. Having trouble? Write to <a href="mailto:support@connect.zevuki.com">support@connect.zevuki.com</a>.</p>
+<footer><p>Checks are scheduled every 15 minutes. Delays and missed checks are possible. Percentages describe samples, not continuous uptime. This page doesn't run on Zevuki's own server. Having trouble? Write to <a href="mailto:support@connect.zevuki.com">support@connect.zevuki.com</a>.</p>
 <p><a href="https://zevuki.com">Zevuki online stores</a> · <a href="https://connect.zevuki.com">Zevuki Connect</a> · <a href="https://github.com/saravanaspar/zevuki-status">How this works</a></p></footer>
+<script>
+const stale = ${stale.toString()}
+function refreshStatus() {
+  if (!stale(${JSON.stringify(history.updated)})) return
+  document.title = 'Zevuki status unknown'
+  const title = document.querySelector('h1')
+  title.textContent = 'Status unknown · checks delayed'
+  title.className = 'bad'
+  document.querySelectorAll('.top b').forEach(label => {
+    label.textContent = 'Unknown'
+    label.className = ''
+  })
+}
+refreshStatus()
+setInterval(refreshStatus, 30000)
+</script>
 </main></body>
 </html>
 `

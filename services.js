@@ -1,5 +1,6 @@
 // What is checked. A service is up when its check gives the expected answer.
 export const services = [
+  { id: 'stores-discovery', group: 'Zevuki online stores', name: 'Merchant MCP sign-in discovery', url: 'https://zevuki.com/.well-known/oauth-protected-resource/mcp', status: 200, resource: 'https://zevuki.com/mcp' },
   { id: 'connect-discovery', group: 'Zevuki Connect', name: 'MCP sign-in discovery', url: 'https://connect.zevuki.com/.well-known/oauth-protected-resource/mcp', status: 200, resource: 'https://connect.zevuki.com/mcp' },
   { id: 'store', group: 'Zevuki online stores', name: 'Website and dashboard', url: 'https://zevuki.com/', status: 200 },
   // Without a key the APIs must refuse, and refusing means that they run.

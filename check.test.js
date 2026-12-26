@@ -49,3 +49,14 @@ test('stale browser snapshots replace green labels and headline', () => {
   assert.equal(b.textContent,'Unknown')
   assert.equal(b.className,'')
 })
+
+test('MCP discovery verifies the resource, even on HTTP 200',async()=>{
+  const server=createServer((_,res)=>res.end(JSON.stringify({resource:'https://example.test/mcp'}))).listen(0,'127.0.0.1')
+  await new Promise(resolve=>server.once('listening',resolve))
+  try {
+    const url='http://127.0.0.1:'+server.address().port
+    const run=resource=>check({url,status:200,resource},{tries:1})
+    assert.equal((await run('https://example.test/mcp')).up,true)
+    assert.equal((await run('https://wrong.test/mcp')).up,false)
+  } finally { server.close() }
+})

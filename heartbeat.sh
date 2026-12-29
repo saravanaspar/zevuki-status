@@ -1,13 +1,13 @@
-#!/bin/bash
-# Run on an independent host with gh signed in. No customer credentials needed.
+#!/bin/sh
+# Optional read-only diagnostic. Never starts a GitHub run.
 set -eu
-repo=saravanaspar/zevuki-status
-updated=$(gh api "repos/$repo/contents/history.json?ref=gh-pages" -H 'Accept: application/vnd.github.raw+json' | jq -er '.updated')
-age=$(( $(date +%s) - $(date -d "$updated" +%s) ))
-if (( age >= 900 )); then
-  gh workflow run check.yml --repo "$repo" --ref main
-fi
-if (( age >= 2700 )); then
-  echo "Zevuki monitoring delayed. Last check: $updated" >&2
-  exit 1
-fi
+cd "$(dirname "$0")"
+node --input-type=module <<'JS'
+import { summary } from './page.js'
+const res = await fetch('https://zevuki-status.pages.dev/history.json', { signal: AbortSignal.timeout(8000) })
+if (!res.ok) throw new Error('No report available')
+const history = await res.json()
+const { unknown, down, headline } = summary(history)
+console.log(history.updated, headline)
+if (unknown || down) process.exitCode = 1
+JS

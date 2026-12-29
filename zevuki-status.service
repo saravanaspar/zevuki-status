@@ -1,0 +1,16 @@
+[Unit]
+Description=Zevuki service checks
+
+[Service]
+WorkingDirectory=%h/.local/share/zevuki-status
+ExecStart=/usr/bin/node --max-old-space-size=48 monitor.js
+Restart=on-failure
+RestartSec=30
+Nice=15
+CPUQuota=15%
+TasksMax=24
+NoNewPrivileges=yes
+UMask=0077
+
+[Install]
+WantedBy=default.target

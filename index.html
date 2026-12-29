@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zevuki status</title>
+<meta name="description" content="Automatic checks of Zevuki online stores and Zevuki Connect: websites, API, webmail and mail servers.">
+<link rel="canonical" href="https://zevuki-status.pages.dev/">
+<style>
+:root{color-scheme:light dark;--bg:#fff;--ink:#15171d;--soft:#5c6270;--line:#e4e6eb;--ok:#1f9d61;--some:#c98a12;--bad:#d1383d;--none:#e4e6eb}
+@media (prefers-color-scheme:dark){:root{--bg:#12151c;--ink:#f1f2f6;--soft:#a4aab8;--line:#2a2f3a;--ok:#35c17f;--some:#e2a93b;--bad:#f0686c;--none:#2a2f3a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:56px 20px 72px}h1{margin:0;font-size:32px;letter-spacing:-.02em;line-height:1.15}h1.bad,.warning{color:var(--bad)}
+h2{margin:48px 0 0;font-size:18px}h3{margin:0;font-size:16px;font-weight:500}p{margin:8px 0 0;color:var(--soft)}ul{list-style:none;margin:8px 0 0;padding:0}
+li{padding:20px 0;border-bottom:1px solid var(--line)}li p{font-size:14px}.top{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+b{font-weight:600;font-size:15px}.up{color:var(--ok)}.down{color:var(--bad)}
+.bars{display:flex;gap:3px;margin-top:12px}.bars i{flex:1;height:28px;border-radius:2px;background:var(--none)}.bars .ok{background:var(--ok)}.bars .some{background:var(--some)}.bars .bad{background:var(--bad)}
+a{color:inherit}footer{margin-top:40px;font-size:14px;color:var(--soft)}
+</style>
+</head>
+<body><main>
+<h1 aria-live="polite">Status unknown</h1>
+<p id="checked">Waiting for a report…</p>
+<noscript>Enable JavaScript to load live service status.</noscript>
+<div id="groups"></div>
+<footer><p>Services are checked every 30 seconds. This page checks for updates every 10 seconds and shows UNKNOWN after 90 seconds without a report. Percentages count successful checks over the last 30 days. Having trouble? Write to <a href="mailto:support@connect.zevuki.com">support@connect.zevuki.com</a>.</p>
+<p><a href="https://zevuki.com">Zevuki online stores</a> · <a href="https://connect.zevuki.com">Zevuki Connect</a> · <a href="https://github.com/saravanaspar/zevuki-status">How this works</a></p></footer>
+<script type="module" src="./page.js"></script>
+</main></body>
+</html>

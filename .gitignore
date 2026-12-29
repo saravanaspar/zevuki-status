@@ -1,1 +1,5 @@
 site/
+.wrangler/
+node_modules/
+*.sqlite*
+*.pem

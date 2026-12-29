@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import { test } from 'node:test'
 import { check, record } from './check.js'
-import { render } from './page.js'
+import { summary } from './page.js'
 import { services } from './services.js'
 
 const all = (up) => Object.fromEntries(services.map((s) => [s.id, up ? { up: true, ms: 5 } : { up: false, reason: 'x' }]))
@@ -18,12 +18,19 @@ test('counts checks per day, remembers when an outage began and forgets old days
   assert.equal(h.services.store.downSince, null)
 })
 
-test('the page never says that all is well during an outage', () => {
-  const good = render(record(null, all(true), new Date()))
-  assert.match(good, /All services are working/)
-  const bad = render(record(null, { ...all(true), imap: { up: false } }, new Date()))
-  assert.match(bad, /One service is down/)
-  assert.doesNotMatch(bad, /All services are working/)
+test('the page requires fresh evidence for every service', () => {
+  const now = new Date()
+  const good = record(null, all(true), now)
+  assert.equal(summary(good).headline, 'All services are working')
+  const bad = record(good, { ...all(true), imap: { up: false } }, now)
+  assert.equal(summary(bad).headline, 'One service is down')
+  assert.equal(summary(good, +now + 89999).unknown, false)
+  assert.equal(summary(good, +now + 90000).unknown, true)
+  assert.equal(summary(good, +now - 30001).unknown, true)
+  assert.equal(summary({ updated: 'bad' }).unknown, true)
+  assert.equal(summary(null).unknown, true)
+  delete good.services.imap
+  assert.equal(summary(good).unknown, true)
 })
 
 test('a wrong status is down, the expected one is up', async () => {
@@ -33,21 +40,6 @@ test('a wrong status is down, the expected one is up', async () => {
   assert.equal((await check({ url, status: 401 }, { tries: 1 })).up, true)
   assert.deepEqual(await check({ url, status: 200 }, { tries: 2, pause: 1 }), { up: false, reason: 'status 401' })
   server.close()
-})
-
-import { stale } from './freshness.js'
-import { runInNewContext } from 'node:vm'
-test('stale browser snapshots replace green labels and headline', () => {
-  const iso = '2026-01-01T00:00:00Z'
-  assert.equal(stale(iso, Date.parse(iso)+2699999), false)
-  assert.equal(stale(iso, Date.parse(iso)+2700000), true)
-  assert.equal(stale('bad timestamp'), true)
-  const h = {}, b = {className:'up'}
-  const html = render(record(null, all(true), new Date(0)))
-  runInNewContext(html.match(/<script>([^]*?)<\/script>/)[1], {document:{querySelector:()=>h,querySelectorAll:()=>[b]},setInterval(){}})
-  assert.match(h.textContent, /unknown/)
-  assert.equal(b.textContent,'Unknown')
-  assert.equal(b.className,'')
 })
 
 test('MCP discovery verifies the resource, even on HTTP 200',async()=>{
